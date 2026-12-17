@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffe5ee">
+  <title>Для тебя ❤️</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      min-height: 100svh; overflow: hidden; display: grid; place-items: center;
+      padding: 24px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #773c53; background: radial-gradient(circle at 20% 20%, #fff8fb 0, transparent 34%),
+      radial-gradient(circle at 80% 75%, #ffd1e1 0, transparent 35%), linear-gradient(135deg,#ffeaf1,#ffd8e6 55%,#fff0f5);
+    }
+    .glow { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, #ffffff70, transparent 60%); }
+    .card {
+      position: relative; z-index: 2; width: min(100%, 520px); padding: clamp(30px,7vw,54px) 25px;
+      border: 1px solid #ffffffb8; border-radius: 30px; text-align: center;
+      background: #fffafcdd; box-shadow: 0 22px 70px #b85d7b26, inset 0 1px #fff;
+      backdrop-filter: blur(12px); animation: appear .8s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .top-heart { font-size: 40px; display: inline-block; animation: pulse 1.8s ease-in-out infinite; }
+    h1 { font-size: clamp(27px,7vw,39px); line-height: 1.15; margin: 16px 0 12px; color: #a64e70; }
+    p { margin: 0 auto 28px; max-width: 360px; color: #986579; font-size: 17px; line-height: 1.55; }
+    .buttons { display: flex; justify-content: center; align-items: center; gap: 14px; min-height: 58px; flex-wrap: wrap; }
+    button { border: 0; border-radius: 999px; padding: 15px 30px; font-size: 17px; font-weight: 700; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .18s, box-shadow .18s, background .18s; }
+    button:active { transform: scale(.96); }
+    #yes { color: white; background: linear-gradient(135deg,#f28bab,#df648b); box-shadow: 0 8px 20px #de78964d; }
+    #yes:hover { transform: translateY(-2px); box-shadow: 0 12px 24px #de789965; }
+    #no { color: #a65d78; background: #f9e3eb; box-shadow: 0 5px 14px #b85d7b1c; }
+    #no:hover { background: #f5d4e0; }
+    .hint { margin-top: 24px; font-size: 13px; color: #c18a9e; }
+    .hidden { display: none !important; }
+    .success h1 { font-size: clamp(31px,8vw,46px); }
+    .success p { font-size: 18px; }
+    .date { display: inline-block; margin: 4px 0 18px; padding: 9px 17px; border-radius: 999px; background: #ffe4ed; color: #b65377; font-weight: 700; }
+    .sparkle { position: fixed; z-index: 3; pointer-events: none; font-size: 22px; animation: burst 1.7s ease-out forwards; }
+    .float-heart { position: fixed; z-index: 1; bottom: -40px; pointer-events: none; opacity: 0; animation: floatUp linear infinite; filter: drop-shadow(0 3px 4px #d76d8a25); }
+    @keyframes appear { from { opacity:0; transform:translateY(18px) scale(.97) } to { opacity:1; transform:none } }
+    @keyframes pulse { 50% { transform: scale(1.13) } }
+    @keyframes floatUp { 0% { transform:translateY(0) rotate(-12deg); opacity:0 } 12% {opacity:.55} 85% {opacity:.45} 100% { transform:translateY(-115vh) rotate(25deg); opacity:0 } }
+    @keyframes burst { 0% { transform:translate(0,0) scale(.5); opacity:1 } 100% { transform:translate(var(--dx),var(--dy)) scale(1.5) rotate(30deg); opacity:0 } }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; } }
+  </style>
+</head>
+<body>
+  <div class="glow"></div>
+  <main class="card" id="card">
+    <div class="top-heart" aria-hidden="true">💗</div>
+    <section id="invite">
+      <h1>У меня к тебе вопрос…</h1>
+      <p>Пойдёшь со мной гулять?</p>
+      <div class="date">19 декабря 2026 года ✨</div>
+      <div class="buttons" id="buttons">
+        <button id="yes" type="button">Да ❤️</button>
+        <button id="no" type="button">Нет 🙈</button>
+      </div>
+      <div class="hint">Я очень надеюсь на один ответ 💕</div>
+    </section>
+    <section id="success" class="success hidden" aria-live="polite">
+      <h1>Урааа! 💖</h1>
+      <p>Тогда это свидание официально назначено!</p>
+      <div class="date">19.12.2026 · Только ты и я</div>
+      <p>Буду ждать нашей прогулки. Обнимаю крепко-крепко! 🥰</p>
+      <div style="font-size:42px" aria-hidden="true">🌷💞✨</div>
+    </section>
+  </main>
+  <script>
+    const yes = document.getElementById('yes');
+    const no = document.getElementById('no');
+    const invite = document.getElementById('invite');
+    const success = document.getElementById('success');
+    const card = document.getElementById('card');
+    let attempts = 0;
+    let moved = false;
+
+    function moveNo() {
+      attempts++;
+      no.textContent = attempts > 1 ? 'Обязательно! 😌' : 'А может, да? 🙃';
+      no.style.position = 'fixed';
+      no.style.zIndex = '5';
+      const rect = no.getBoundingClientRect();
+      const margin = 14;
+      const maxX = Math.max(margin, window.innerWidth - rect.width - margin);
+      const maxY = Math.max(margin, window.innerHeight - rect.height - margin);
+      const x = margin + Math.random() * Math.max(0, maxX - margin);
+      const y = margin + Math.random() * Math.max(0, maxY - margin);
+      no.style.left = x + 'px';
+      no.style.top = y + 'px';
+      no.style.transform = 'rotate(' + (Math.random() * 12 - 6) + 'deg)';
+      moved = true;
+    }
+    no.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') moveNo(); });
+    no.addEventListener('pointerdown', (e) => { e.preventDefault(); moveNo(); });
+    no.addEventListener('click', (e) => { e.preventDefault(); moveNo(); });
+
+    yes.addEventListener('click', () => {
+      invite.classList.add('hidden');
+      success.classList.remove('hidden');
+      no.classList.add('hidden');
+      card.style.animation = 'appear .65s ease both';
+      celebration();
+    });
+    function celebration() {
+      const symbols = ['💗','💕','💖','❤️','✨','🌸'];
+      for (let i=0; i<34; i++) {
+        const el = document.createElement('span');
+        el.className = 'sparkle';
+        el.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+        el.style.left = (window.innerWidth/2) + 'px';
+        el.style.top = (window.innerHeight/2) + 'px';
+        el.style.setProperty('--dx', (Math.random()*window.innerWidth-window.innerWidth/2)+'px');
+        el.style.setProperty('--dy', (Math.random()*window.innerHeight-window.innerHeight/2)+'px');
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1800);
+      }
+    }
+    const hearts = ['♡','♥','💕','💗','💖'];
+    for (let i=0; i<18; i++) {
+      const el = document.createElement('span');
+      el.className = 'float-heart';
+      el.textContent = hearts[Math.floor(Math.random()*hearts.length)];
+      el.style.left = (Math.random()*100)+'vw';
+      el.style.fontSize = (15+Math.random()*22)+'px';
+      el.style.animationDuration = (11+Math.random()*13)+'s';
+      el.style.animationDelay = (-Math.random()*20)+'s';
+      document.body.appendChild(el);
+    }
+    window.addEventListener('resize', () => {
+      if (moved && !no.classList.contains('hidden')) {
+        const r = no.getBoundingClientRect();
+        no.style.left = Math.max(12, Math.min(r.left, window.innerWidth-r.width-12))+'px';
+        no.style.top = Math.max(12, Math.min(r.top, window.innerHeight-r.height-12))+'px';
+      }
+    });
+  </script>
+</body>
+</html>
