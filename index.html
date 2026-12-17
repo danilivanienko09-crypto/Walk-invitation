@@ -81,18 +81,16 @@
     const card = document.getElementById('card');
     const decline = document.getElementById('decline');
     let attempts = 0;
-    let moved = false;
     let noEscape = true;
 
     function unlockNoButton() {
       noEscape = false;
       no.textContent = 'Нет, правда';
-      no.style.position = 'static';
+      no.style.position = '';
       no.style.left = '';
       no.style.top = '';
       no.style.zIndex = '';
       no.style.transform = '';
-      moved = false;
     }
 
     function moveNo() {
@@ -102,28 +100,21 @@
         unlockNoButton();
         return;
       }
+      // Оставляем кнопку в обычном потоке страницы: так она не
+      // перекрывает «Да» и не прыгает под системную панель Safari.
       no.textContent = 'А может, да? 🙃';
-      no.style.position = 'fixed';
-      no.style.zIndex = '5';
-      const rect = no.getBoundingClientRect();
-      const margin = 14;
-      const maxX = Math.max(margin, window.innerWidth - rect.width - margin);
-      const maxY = Math.max(margin, window.innerHeight - rect.height - margin);
-      const x = margin + Math.random() * Math.max(0, maxX - margin);
-      const y = margin + Math.random() * Math.max(0, maxY - margin);
-      no.style.left = x + 'px';
-      no.style.top = y + 'px';
-      no.style.transform = 'rotate(' + (Math.random() * 12 - 6) + 'deg)';
-      moved = true;
+      const dx = window.innerWidth < 600 ? 18 : 34;
+      no.style.position = 'relative';
+      no.style.zIndex = '1';
+      no.style.left = dx + 'px';
+      no.style.top = '10px';
+      no.style.transform = 'rotate(-3deg)';
     }
 
-    // На компьютере кнопка убегает при наведении мыши.
     no.addEventListener('pointerenter', (e) => {
       if (noEscape && e.pointerType === 'mouse') moveNo();
     });
 
-    // На телефоне учитываем именно отдельные касания, а не серию
-    // pointer/click событий, которую браузер может создать за один тап.
     no.addEventListener('pointerdown', (e) => {
       if (e.pointerType !== 'mouse' && noEscape) {
         e.preventDefault();
