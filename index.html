@@ -84,21 +84,25 @@
     let moved = false;
     let noEscape = true;
 
+    function unlockNoButton() {
+      noEscape = false;
+      no.textContent = 'Нет, правда';
+      no.style.position = 'static';
+      no.style.left = '';
+      no.style.top = '';
+      no.style.zIndex = '';
+      no.style.transform = '';
+      moved = false;
+    }
+
     function moveNo() {
       if (!noEscape) return;
       attempts++;
-      if (attempts >= 3) {
-        noEscape = false;
-        no.textContent = 'Нет, правда';
-        no.style.position = 'static';
-        no.style.left = '';
-        no.style.top = '';
-        no.style.zIndex = '';
-        no.style.transform = '';
-        moved = false;
+      if (attempts >= 2) {
+        unlockNoButton();
         return;
       }
-      no.textContent = attempts > 1 ? 'Обязательно! 😌' : 'А может, да? 🙃';
+      no.textContent = 'А может, да? 🙃';
       no.style.position = 'fixed';
       no.style.zIndex = '5';
       const rect = no.getBoundingClientRect();
@@ -112,10 +116,26 @@
       no.style.transform = 'rotate(' + (Math.random() * 12 - 6) + 'deg)';
       moved = true;
     }
-    no.addEventListener('pointerenter', (e) => { if (noEscape && e.pointerType === 'mouse') moveNo(); });
-    no.addEventListener('pointerdown', (e) => { if (noEscape) { e.preventDefault(); moveNo(); } });
+
+    // На компьютере кнопка убегает при наведении мыши.
+    no.addEventListener('pointerenter', (e) => {
+      if (noEscape && e.pointerType === 'mouse') moveNo();
+    });
+
+    // На телефоне учитываем именно отдельные касания, а не серию
+    // pointer/click событий, которую браузер может создать за один тап.
+    no.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' && noEscape) {
+        e.preventDefault();
+        moveNo();
+      }
+    });
+
     no.addEventListener('click', (e) => {
-      if (noEscape) { e.preventDefault(); moveNo(); return; }
+      if (noEscape) {
+        e.preventDefault();
+        return;
+      }
       invite.classList.add('hidden');
       decline.classList.remove('hidden');
       no.classList.add('hidden');
