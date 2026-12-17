@@ -100,31 +100,28 @@
         unlockNoButton();
         return;
       }
-      // Оставляем кнопку в обычном потоке страницы: так она не
-      // перекрывает «Да» и не прыгает под системную панель Safari.
+      // Кнопка остаётся в потоке страницы и не перекрывает «Да».
       no.textContent = 'А может, да? 🙃';
-      const dx = window.innerWidth < 600 ? 18 : 34;
       no.style.position = 'relative';
       no.style.zIndex = '1';
-      no.style.left = dx + 'px';
+      no.style.left = (window.innerWidth < 600 ? 18 : 34) + 'px';
       no.style.top = '10px';
       no.style.transform = 'rotate(-3deg)';
     }
 
+    // На компьютере кнопка реагирует на наведение мыши.
     no.addEventListener('pointerenter', (e) => {
       if (noEscape && e.pointerType === 'mouse') moveNo();
     });
 
-    no.addEventListener('pointerdown', (e) => {
-      if (e.pointerType !== 'mouse' && noEscape) {
-        e.preventDefault();
-        moveNo();
-      }
-    });
-
+    // На телефоне используем только click: один тап = одна попытка.
+    // Не обрабатываем pointerdown, иначе тот же тап может вызвать
+    // и pointerdown, и click, из-за чего сразу откроется следующий экран.
     no.addEventListener('click', (e) => {
       if (noEscape) {
         e.preventDefault();
+        e.stopPropagation();
+        moveNo();
         return;
       }
       invite.classList.add('hidden');
