@@ -67,6 +67,11 @@
       <p>Буду ждать нашей прогулки. Обнимаю крепко-крепко! 🥰</p>
       <div style="font-size:42px" aria-hidden="true">🌷💞✨</div>
     </section>
+    <section id="decline" class="success hidden" aria-live="polite">
+      <h1>Хорошо ❤️</h1>
+      <p>Без проблем! Не будем торопиться. Может быть, выберем другой день, когда тебе захочется. 💗</p>
+      <div style="font-size:42px" aria-hidden="true">🌷</div>
+    </section>
   </main>
   <script>
     const yes = document.getElementById('yes');
@@ -74,11 +79,25 @@
     const invite = document.getElementById('invite');
     const success = document.getElementById('success');
     const card = document.getElementById('card');
+    const decline = document.getElementById('decline');
     let attempts = 0;
     let moved = false;
+    let noEscape = true;
 
     function moveNo() {
+      if (!noEscape) return;
       attempts++;
+      if (attempts >= 3) {
+        noEscape = false;
+        no.textContent = 'Нет, правда';
+        no.style.position = 'static';
+        no.style.left = '';
+        no.style.top = '';
+        no.style.zIndex = '';
+        no.style.transform = '';
+        moved = false;
+        return;
+      }
       no.textContent = attempts > 1 ? 'Обязательно! 😌' : 'А может, да? 🙃';
       no.style.position = 'fixed';
       no.style.zIndex = '5';
@@ -93,9 +112,14 @@
       no.style.transform = 'rotate(' + (Math.random() * 12 - 6) + 'deg)';
       moved = true;
     }
-    no.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') moveNo(); });
-    no.addEventListener('pointerdown', (e) => { e.preventDefault(); moveNo(); });
-    no.addEventListener('click', (e) => { e.preventDefault(); moveNo(); });
+    no.addEventListener('pointerenter', (e) => { if (noEscape && e.pointerType === 'mouse') moveNo(); });
+    no.addEventListener('pointerdown', (e) => { if (noEscape) { e.preventDefault(); moveNo(); } });
+    no.addEventListener('click', (e) => {
+      if (noEscape) { e.preventDefault(); moveNo(); return; }
+      invite.classList.add('hidden');
+      decline.classList.remove('hidden');
+      no.classList.add('hidden');
+    });
 
     yes.addEventListener('click', () => {
       invite.classList.add('hidden');
